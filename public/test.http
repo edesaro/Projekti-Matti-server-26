@@ -1,0 +1,47 @@
+### GET all items
+GET http://127.0.0.1:3000/api/items
+
+### GET item by id
+GET http://127.0.0.1:3000/api/items/1
+
+### POST new item
+POST http://127.0.0.1:3000/api/items
+Content-Type: application/json
+
+{
+  "name": "Testituote",
+  "price": 123
+}
+
+### PUT update item
+PUT http://127.0.0.1:3000/api/items/1
+Content-Type: application/json
+
+{
+  "name": "Päivitetty tuote",
+  "price": 999
+}
+
+### DELETE item
+DELETE http://127.0.0.1:3000/api/items/1
+
+### GET all users
+GET http://127.0.0.1:3000/api/users
+
+### POST new user
+POST http://127.0.0.1:3000/api/users
+Content-Type: application/json
+
+{
+  "username": "daniil",
+  "password": "salasana"
+}
+
+### POST login
+POST http://127.0.0.1:3000/api/users/login
+Content-Type: application/json
+
+{
+  "username": "daniil",
+  "password": "salasana"
+}
