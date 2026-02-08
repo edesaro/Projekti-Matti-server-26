@@ -45,3 +45,20 @@ Content-Type: application/json
   "username": "daniil",
   "password": "salasana"
 }
+
+
+### GET user by id
+GET http://127.0.0.1:3000/api/users/1
+
+### UPDATE user
+PUT http://127.0.0.1:3000/api/users/1
+Content-Type: application/json
+
+{
+  "username": "uusiNimi",
+  "email": "uusi@example.com"
+}
+
+### DELETE user
+DELETE http://127.0.0.1:3000/api/users/1
+
