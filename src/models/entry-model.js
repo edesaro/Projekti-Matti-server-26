@@ -1,53 +1,91 @@
-// Note: db functions are async and must be called with await from the controller
-// How to handle errors in controller?
-import promisePool from '../utils/database.js';
+import promisePool from "../utils/database.js";
 
-
-const listAllEntries = async () => {
+// Hakee kaikki käyttäjän entryt
+export const listAllEntries = async (user_id) => {
   try {
-    const [rows] = await promisePool.query('SELECT * FROM DiaryEntries');
-    // sama sijoituslause perinteisemmin:
-    //const result = await promisePool.query('SELECT * FROM DiaryEntries');
-    //console.log('sql query result', result);
-    //const rows = result[0];
-
-    //console.log('rows', rows);
+    const [rows] = await promisePool.execute(
+      "SELECT * FROM Entries WHERE user_id = ? ORDER BY entry_date DESC",
+      [user_id]
+    );
     return rows;
-  } catch (e) {
-    console.error('error', e.message);
-    return {error: e.message};
-  } 
+  } catch (err) {
+    return { error: err.message };
+  }
 };
 
-const findEntryById = async (id) => {
+// Hakee yhden entryn id:n perusteella
+export const findEntryById = async (id) => {
   try {
-    // prepared statement
-    const [rows] = await promisePool.execute('SELECT * FROM DiaryEntries WHERE entry_id = ?', [id]);
-
-    // turvaton tapa, mahdollistaa sql-injektiohaavoittuvuuden:
-    //const [rows] = await promisePool.query('SELECT * FROM DiaryEntries WHERE entry_id =' + id);
-
-    //console.log('rows', rows);
+    const [rows] = await promisePool.execute(
+      "SELECT * FROM Entries WHERE entry_id = ?",
+      [id]
+    );
     return rows[0];
-  } catch (e) {
-    console.error('error', e.message);
-    return {error: e.message};
+  } catch (err) {
+    return null;
   }
 };
 
-const addEntry = async (entry) => {
-  const {user_id, entry_date, mood, weight, sleep_hours, notes} = entry;
-  const sql = `INSERT INTO DiaryEntries (user_id, entry_date, mood, weight, sleep_hours, notes)
-               VALUES (?, ?, ?, ?, ?, ?)`;
-  const params = [user_id, entry_date, mood, weight, sleep_hours, notes];
+// Lisää uuden entryn
+export const addEntry = async (entry) => {
   try {
-    const result = await promisePool.execute(sql, params);
-    //console.log('insert result', result);
-    return {entry_id: result[0].insertId};
-  } catch (e) {
-    console.error('error', e.message);
-    return {error: e.message};
+    const { user_id, entry_date, mood, weight, sleep_hours, notes } = entry;
+
+    const sql = `
+      INSERT INTO Entries (user_id, entry_date, mood, weight, sleep_hours, notes)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `;
+
+    const [result] = await promisePool.execute(sql, [
+      user_id,
+      entry_date,
+      mood,
+      weight,
+      sleep_hours,
+      notes
+    ]);
+
+    return { entry_id: result.insertId };
+  } catch (err) {
+    return { error: err.message };
   }
 };
 
-export {listAllEntries, findEntryById, addEntry};
+// Päivittää entryn
+export const updateEntryById = async (id, data) => {
+  try {
+    const { entry_date, mood, weight, sleep_hours, notes } = data;
+
+    const sql = `
+      UPDATE Entries
+      SET entry_date = ?, mood = ?, weight = ?, sleep_hours = ?, notes = ?
+      WHERE entry_id = ?
+    `;
+
+    await promisePool.execute(sql, [
+      entry_date,
+      mood,
+      weight,
+      sleep_hours,
+      notes,
+      id
+    ]);
+
+    return { entry_id: id };
+  } catch (err) {
+    return { error: err.message };
+  }
+};
+
+// Poistaa entryn
+export const deleteEntryById = async (id) => {
+  try {
+    await promisePool.execute(
+      "DELETE FROM Entries WHERE entry_id = ?",
+      [id]
+    );
+    return { entry_id: id };
+  } catch (err) {
+    return { error: err.message };
+  }
+};

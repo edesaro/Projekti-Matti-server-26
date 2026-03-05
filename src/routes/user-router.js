@@ -5,23 +5,32 @@ import {
   postUser,
   putUserById,
   deleteUserById,
-  postLogin
+  postLogin,
+  getMe
 } from '../controllers/user-controller.js';
+
+import { auth } from "../middlewares/auth-middleware.js";
 
 const userRouter = express.Router();
 
-// /api/users
-userRouter.route('/')
-  .get(getUsers)      // GET all users
-  .post(postUser);    // POST new user
+// Rekisteröinti (avoin)
+userRouter.post('/register', postUser);
 
-// /api/users/login
+// Kirjautuminen (avoin)
 userRouter.post('/login', postLogin);
 
-// /api/users/:id
+// Nykyinen käyttäjä (vaatii tokenin)
+userRouter.get('/me', auth, getMe);
+
+// /api/users (vaatii tokenin)
+userRouter.route('/')
+  .get(auth, getUsers)
+  .post(postUser); // rekisteröinti, voi olla myös /register
+
+// /api/users/:id (vaatii tokenin)
 userRouter.route('/:id')
-  .get(getUserByIdController)  // GET user by id
-  .put(putUserById)            // PUT update user
-  .delete(deleteUserById);     // DELETE user
+  .get(auth, getUserByIdController)
+  .put(auth, putUserById)
+  .delete(auth, deleteUserById);
 
 export default userRouter;

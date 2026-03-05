@@ -4,7 +4,7 @@ const getItems = (req, res) => {
   res.json(items);
 };
 
-const getItemById = (req, res) => {
+const getItemById = (req, res) => { //funktio, joka hakee yhden itemin id:n perusteella ja palauttaa sen json-muodossa, jos löytyy. Jos itemiä ei löydy, palautetaan 404 status ja error-viesti.
   console.log('getting item id:', req.params.id);
   const itemFound = items.find((item) => item.id == req.params.id);
   if (itemFound) {
@@ -14,7 +14,7 @@ const getItemById = (req, res) => {
   }
 };
 
-const putItemById = (req, res) => {
+const putItemById = (req, res) => { //§funktio, joka päivittää yhden itemin id:n perusteella. Jos item löytyy, päivitetään se ja palautetaan päivitetty item json-muodossa. Jos itemiä ei löydy, palautetaan 404 status ja error-viesti.
   console.log('updating item id:', req.params.id);
   const itemIndex = items.findIndex((item) => item.id == req.params.id);
   if (itemIndex !== -1) {
@@ -25,7 +25,7 @@ const putItemById = (req, res) => {
   }
 };
 
-const deleteItemById = (req, res) => {
+const deleteItemById = (req, res) => { // funktio, joka poistaa yhden itemin id:n perusteella. Jos item löytyy, poistetaan se ja palautetaan onnistumisviesti json-muodossa. Jos itemiä ei löydy, palautetaan 404 status ja error-viesti.
   console.log('deleting item id:', req.params.id);
   const itemIndex = items.findIndex((item) => item.id == req.params.id);
   if (itemIndex !== -1) {

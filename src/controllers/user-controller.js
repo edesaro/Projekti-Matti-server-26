@@ -1,78 +1,96 @@
-import { // Haketaan tietokannasta kaikki käyttäjät, yksittäinen käyttäjä id:llä, 
-// luodaan uusi käyttäjä, etsitään käyttäjää username:llä, päivitetään käyttäjää id:llä ja poistetaan käyttäjä id:llä
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+
+import {
   getAllUsers,
   getUserById,
   createUser,
   findUserByUsername,
   updateUser,
   deleteUser
-} from '../models/user-model.js';
+} from "../models/user-model.js";
 
 // GET /api/users
-const getUsers = async (req, res) => {
+export const getUsers = async (req, res) => {
   const users = await getAllUsers();
   res.json(users);
 };
 
 // GET /api/users/:id
-const getUserByIdController = async (req, res) => {
+export const getUserByIdController = async (req, res) => {
   const id = req.params.id;
   const user = await getUserById(id);
 
-  if (!user) {
-    return res.status(404).json({ error: 'user not found' });
-  }
+  if (!user) return res.status(404).json({ error: "user not found" });
 
   res.json(user);
 };
 
-// POST /api/users postmanista POST-metodilla, body:ssä json data, jossa username, password ja email
-const postUser = async (req, res) => {
-  const newUser = req.body;
+// POST /api/users (rekisteröinti)
+export const postUser = async (req, res) => {
+  const { username, password, email } = req.body;
 
-  if (!(newUser.username && newUser.password && newUser.email)) {
-    return res.status(400).json({ error: 'required fields missing' });
+  if (!(username && password && email)) {
+    return res.status(400).json({ error: "required fields missing" });
   }
 
-  const id = await createUser(newUser);
-  res.status(201).json({ message: 'new user added', user_id: id });
+  const existing = await findUserByUsername(username);
+  if (existing) {
+    return res.status(400).json({ error: "username already exists" });
+  }
+
+  // Hashaa salasana
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+
+  const id = await createUser({
+    username,
+    password: hashedPassword,
+    email
+  });
+
+  res.status(201).json({ message: "new user added", user_id: id });
 };
 
-// PUT /api/users/:id postmanista PUT-metodilla, id parametri url:ssä, body:ssä json data, jossa username, email ja user_level
-const putUserById = async (req, res) => {
+// PUT /api/users/:id
+export const putUserById = async (req, res) => {
   const id = req.params.id;
   await updateUser(id, req.body);
-  res.json({ message: 'user updated' });
+  res.json({ message: "user updated" });
 };
 
-// DELETE /api/users/:id postmanista DELETE-metodilla, id parametri url:ssä
-const deleteUserById = async (req, res) => {
+// DELETE /api/users/:id
+export const deleteUserById = async (req, res) => {
   const id = req.params.id;
   await deleteUser(id);
-  res.json({ message: 'user deleted' });
+  res.json({ message: "user deleted" });
 };
 
-// POST /api/login postmanista POST-metodilla, body:ssä json data, jossa username ja password
-const postLogin = async (req, res) => {
+// POST /api/login
+export const postLogin = async (req, res) => {
   const { username, password } = req.body;
+
   const user = await findUserByUsername(username);
+  if (!user) return res.status(404).json({ error: "user not found" });
 
-  if (user) { 
-    if (user.password === password) {
-      delete user.password;
-      return res.json({ message: 'login ok', user });
-    }
-    return res.status(403).json({ error: 'invalid password' });
-  }
+  // Tarkista salasana bcryptillä
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) return res.status(403).json({ error: "invalid password" });
 
-  res.status(404).json({ error: 'user not found' });
+  // Poista salasana vastauksesta
+  delete user.password;
+
+  // Luo token
+  const token = jwt.sign(
+    { user_id: user.id, username: user.username },
+    process.env.JWT_SECRET,
+    { expiresIn: "2h" }
+  );
+
+  res.json({ message: "login ok", user, token });
 };
 
-export { // Viedään kaikki kontrollerit, jotka voidaan tuoda reittitiedostoon ja liittää reitteihin
-  getUsers,
-  getUserByIdController,
-  postUser,
-  putUserById,
-  deleteUserById,
-  postLogin
+// GET /api/users/me
+export const getMe = (req, res) => {
+  res.json(req.user);
 };
