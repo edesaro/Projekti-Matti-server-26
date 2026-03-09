@@ -1,4 +1,4 @@
-import express from 'express';
+import express from "express";
 import {
   getUsers,
   getUserByIdController,
@@ -7,30 +7,22 @@ import {
   deleteUserById,
   postLogin,
   getMe
-} from '../controllers/user-controller.js';
+} from "../controllers/user-controller.js";
 
-import { auth } from "../middlewares/auth-middleware.js";
+const router = express.Router();
 
-const userRouter = express.Router();
+// LOGIN
+router.post("/login", postLogin);
 
-// Rekisteröinti (avoin)
-userRouter.post('/register', postUser);
+// USERS CRUD
+router.get("/", getUsers);
+router.post("/", postUser);
 
-// Kirjautuminen (avoin)
-userRouter.post('/login', postLogin);
+// AUTH TEST (must be before parameterized routes)
+router.get("/me", getMe);
 
-// Nykyinen käyttäjä (vaatii tokenin)
-userRouter.get('/me', auth, getMe);
+router.get("/:id", getUserByIdController);
+router.put("/:id", putUserById);
+router.delete("/:id", deleteUserById);
 
-// /api/users (vaatii tokenin)
-userRouter.route('/')
-  .get(auth, getUsers)
-  .post(postUser); // rekisteröinti, voi olla myös /register
-
-// /api/users/:id (vaatii tokenin)
-userRouter.route('/:id')
-  .get(auth, getUserByIdController)
-  .put(auth, putUserById)
-  .delete(auth, deleteUserById);
-
-export default userRouter;
+export default router;

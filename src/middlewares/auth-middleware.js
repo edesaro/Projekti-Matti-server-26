@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-
+// Middleware, joka tarkistaa JWT-tokenin ja lisää käyttäjätiedot requestiin
 export const auth = (req, res, next) => {
   const authHeader = req.headers.authorization;
 

@@ -18,7 +18,6 @@ export const getUsers = async (req, res) => {
 
 // GET /api/users/:id
 export const getUserByIdController = async (req, res) => {
-  // VALIDATION
   const id = Number(req.params.id);
   if (isNaN(id)) {
     return res.status(400).json({ error: "invalid user id" });
@@ -34,7 +33,6 @@ export const getUserByIdController = async (req, res) => {
 export const postUser = async (req, res) => {
   const { username, password, email } = req.body;
 
-  // VALIDATION
   if (!username || !email || !password) {
     return res.status(400).json({ error: "username, email and password required" });
   }
@@ -48,7 +46,6 @@ export const postUser = async (req, res) => {
     return res.status(400).json({ error: "username already exists" });
   }
 
-  // Hash password
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -65,7 +62,6 @@ export const postUser = async (req, res) => {
 export const putUserById = async (req, res) => {
   const id = Number(req.params.id);
 
-  // VALIDATION
   if (isNaN(id)) {
     return res.status(400).json({ error: "invalid user id" });
   }
@@ -83,7 +79,6 @@ export const putUserById = async (req, res) => {
 export const deleteUserById = async (req, res) => {
   const id = Number(req.params.id);
 
-  // VALIDATION
   if (isNaN(id)) {
     return res.status(400).json({ error: "invalid user id" });
   }
@@ -92,30 +87,44 @@ export const deleteUserById = async (req, res) => {
   res.json({ message: "user deleted" });
 };
 
-// POST /api/login
+// POST /api/users/login
 export const postLogin = async (req, res) => {
-  const { username, password } = req.body;
+  try {
+    const { username, password } = req.body;
 
-  // VALIDATION
-  if (!username || !password) {
-    return res.status(400).json({ error: "username and password required" });
+    if (!username || !password) {
+      return res.status(400).json({ error: "username and password required" });
+    }
+
+    const user = await findUserByUsername(username);
+    if (!user) {
+      return res.status(401).json({ error: "invalid username or password" });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ error: "invalid username or password" });
+    }
+
+    // HUOM: user.user_id, EI user.id
+    const token = jwt.sign(
+      { user_id: user.user_id, username: user.username },
+      process.env.JWT_SECRET,
+      { expiresIn: "2h" }
+    );
+
+    const safeUser = { ...user };
+    delete safeUser.password;
+
+    return res.json({
+      message: "login ok",
+      user: safeUser,
+      token
+    });
+  } catch (err) {
+    console.error("Login error:", err);
+    return res.status(500).json({ error: "server error" });
   }
-
-  const user = await findUserByUsername(username);
-  if (!user) return res.status(404).json({ error: "user not found" });
-
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) return res.status(403).json({ error: "invalid password" });
-
-  delete user.password;
-
-  const token = jwt.sign(
-    { user_id: user.id, username: user.username },
-    process.env.JWT_SECRET,
-    { expiresIn: "2h" }
-  );
-
-  res.json({ message: "login ok", user, token });
 };
 
 // GET /api/users/me

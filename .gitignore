@@ -2,3 +2,14 @@ node_modules/
 .DS_Store
 .DS_Store
 .env
+
+@@ -0,0 +1,6 @@
+# Sample .env file
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=Mattionkova
+DB_NAME=HealthDiary
+
+#autekaantio koodi
+JWT_EXPIRES_IN=24h

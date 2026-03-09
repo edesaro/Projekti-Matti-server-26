@@ -45,10 +45,20 @@ POST {{apiurl}}/users/register
 Content-Type: application/json
 
 {
-  "username": "donald3",
-  "password": "duck",
-  "email": "donald3@example.com"
+  "username": "testi",
+  "password": "testi123",
+  "email": "testi@example.com"
 }
+### Create new user
+POST {{apiurl}}/users
+Content-Type: application/json
+
+{
+  "username": "testi",
+  "password": "testi123",
+  "email": "testi@example.com"
+}
+
 
 ### Register new user FAIL (email missing)
 POST {{apiurl}}/users/register
@@ -97,4 +107,16 @@ Authorization: Bearer {{token}}
   "weight": 66,
   "sleep_hours": 5,
   "notes": "normipäivä"
+}
+
+POST http://127.0.0.1:3000/api/entries
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "entry_date": "2025-03-09",
+  "mood": "hyvä",
+  "weight": 75,
+  "sleep_hours": 7,
+  "notes": "Hyvä päivä"
 }

@@ -9,7 +9,12 @@ const hostname = '127.0.0.1';
 const app = express();
 const port = 3000;
 
-app.use(cors());
+// Configure CORS to allow external frontends to connect.
+// Set FRONTEND_ORIGIN env to a specific origin (e.g. http://localhost:5500).
+// If not set, fallback to allowing any origin (no credentials).
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || '*';
+const corsOptions = FRONTEND_ORIGIN === '*' ? {} : { origin: FRONTEND_ORIGIN, credentials: true };
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use('/', express.static('public'));
 app.use(requestLogger);

@@ -1,91 +1,71 @@
 import promisePool from "../utils/database.js";
 
-// Hakee kaikki käyttäjän entryt
+// Hae kaikki käyttäjän merkinnät
 export const listAllEntries = async (user_id) => {
-  try {
-    const [rows] = await promisePool.execute(
-      "SELECT * FROM Entries WHERE user_id = ? ORDER BY entry_date DESC",
-      [user_id]
-    );
-    return rows;
-  } catch (err) {
-    return { error: err.message };
-  }
+  const [rows] = await promisePool.execute(
+    "SELECT * FROM entries WHERE user_id = ? ORDER BY entry_date DESC",
+    [user_id]
+  );
+  return rows;
 };
 
-// Hakee yhden entryn id:n perusteella
+// Hae yksi merkintä ID:n perusteella
 export const findEntryById = async (id) => {
-  try {
-    const [rows] = await promisePool.execute(
-      "SELECT * FROM Entries WHERE entry_id = ?",
-      [id]
-    );
-    return rows[0];
-  } catch (err) {
-    return null;
-  }
+  const [rows] = await promisePool.execute(
+    "SELECT * FROM entries WHERE entry_id = ?",
+    [id]
+  );
+  return rows[0];
 };
 
-// Lisää uuden entryn
+// Lisää uusi merkintä
 export const addEntry = async (entry) => {
-  try {
-    const { user_id, entry_date, mood, weight, sleep_hours, notes } = entry;
+  const { user_id, entry_date, mood, weight, sleep_hours, notes } = entry;
 
-    const sql = `
-      INSERT INTO Entries (user_id, entry_date, mood, weight, sleep_hours, notes)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `;
+  const sql = `
+    INSERT INTO entries (user_id, entry_date, mood, weight, sleep_hours, notes)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
 
-    const [result] = await promisePool.execute(sql, [
-      user_id,
-      entry_date,
-      mood,
-      weight,
-      sleep_hours,
-      notes
-    ]);
+  const [result] = await promisePool.execute(sql, [
+    user_id,
+    entry_date,
+    mood,
+    weight,
+    sleep_hours,
+    notes
+  ]);
 
-    return { entry_id: result.insertId };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return { entry_id: result.insertId };
 };
 
-// Päivittää entryn
+// Päivitä merkintä
 export const updateEntryById = async (id, data) => {
-  try {
-    const { entry_date, mood, weight, sleep_hours, notes } = data;
+  const { entry_date, mood, weight, sleep_hours, notes } = data;
 
-    const sql = `
-      UPDATE Entries
-      SET entry_date = ?, mood = ?, weight = ?, sleep_hours = ?, notes = ?
-      WHERE entry_id = ?
-    `;
+  const sql = `
+    UPDATE entries
+    SET entry_date = ?, mood = ?, weight = ?, sleep_hours = ?, notes = ?
+    WHERE entry_id = ?
+  `;
 
-    await promisePool.execute(sql, [
-      entry_date,
-      mood,
-      weight,
-      sleep_hours,
-      notes,
-      id
-    ]);
+  await promisePool.execute(sql, [
+    entry_date,
+    mood,
+    weight,
+    sleep_hours,
+    notes,
+    id
+  ]);
 
-    return { entry_id: id };
-  } catch (err) {
-    return { error: err.message };
-  }
+  return { entry_id: id };
 };
 
-// Poistaa entryn
+// Poista merkintä
 export const deleteEntryById = async (id) => {
-  try {
-    await promisePool.execute(
-      "DELETE FROM Entries WHERE entry_id = ?",
-      [id]
-    );
-    return { entry_id: id };
-  } catch (err) {
-    return { error: err.message };
-  }
+  await promisePool.execute(
+    "DELETE FROM entries WHERE entry_id = ?",
+    [id]
+  );
+  return { entry_id: id };
 };

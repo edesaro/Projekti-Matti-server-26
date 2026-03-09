@@ -9,18 +9,18 @@ import {
 // GET /api/entries
 export const getEntries = async (req, res) => {
   try {
-    const userId = req.user.user_id;
+    const userId = req.user.user_id; // tokenista
     const result = await listAllEntries(userId);
-    res.json(result);
+    return res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("getEntries error:", err);
+    return res.status(500).json({ error: "server error" });
   }
 };
 
 // GET /api/entries/:id
 export const getEntryById = async (req, res) => {
   try {
-    // VALIDATION
     const id = Number(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ error: "invalid entry id" });
@@ -28,13 +28,18 @@ export const getEntryById = async (req, res) => {
 
     const entry = await findEntryById(id);
 
-    if (!entry) return res.sendStatus(404);
-    if (entry.user_id !== req.user.user_id)
-      return res.status(403).json({ error: "Not allowed" });
+    if (!entry) {
+      return res.status(404).json({ error: "entry not found" });
+    }
 
-    res.json(entry);
+    if (entry.user_id !== req.user.user_id) {
+      return res.status(403).json({ error: "not allowed" });
+    }
+
+    return res.json(entry);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("getEntryById error:", err);
+    return res.status(500).json({ error: "server error" });
   }
 };
 
@@ -44,7 +49,6 @@ export const postEntry = async (req, res) => {
     const userId = req.user.user_id;
     const { entry_date, mood, weight, sleep_hours, notes } = req.body;
 
-    // VALIDATION
     if (!entry_date) {
       return res.status(400).json({ error: "entry_date required" });
     }
@@ -62,44 +66,49 @@ export const postEntry = async (req, res) => {
       notes
     });
 
-    res.status(201).json({ message: "New entry added", ...result });
+    return res.status(201).json({
+      message: "new entry added",
+      ...result
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("postEntry error:", err);
+    return res.status(500).json({ error: "server error" });
   }
 };
 
 // PUT /api/entries/:id
 export const updateEntry = async (req, res) => {
   try {
-    // VALIDATION
     const id = Number(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ error: "invalid entry id" });
     }
 
-    const { entry_date } = req.body;
-    if (entry_date && entry_date.trim() === "") {
-      return res.status(400).json({ error: "entry_date cannot be empty" });
-    }
-
     const entry = await findEntryById(id);
 
-    if (!entry) return res.sendStatus(404);
-    if (entry.user_id !== req.user.user_id)
-      return res.status(403).json({ error: "Not allowed" });
+    if (!entry) {
+      return res.status(404).json({ error: "entry not found" });
+    }
+
+    if (entry.user_id !== req.user.user_id) {
+      return res.status(403).json({ error: "not allowed" });
+    }
 
     const result = await updateEntryById(id, req.body);
-    res.json({ message: "Entry updated", ...result });
+
+    return res.json({
+      message: "entry updated",
+      ...result
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("updateEntry error:", err);
+    return res.status(500).json({ error: "server error" });
   }
 };
 
-// poistetaan entry id:n perusteella. Jos entry löytyy, poistetaan se ja palautetaan onnistumisviesti json-muodossa. 
-// Jos entryä ei löydy, palautetaan 404 status ja error-viesti.
+// DELETE /api/entries/:id
 export const deleteEntry = async (req, res) => {
   try {
-    // VALIDATION
     const id = Number(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ error: "invalid entry id" });
@@ -107,13 +116,19 @@ export const deleteEntry = async (req, res) => {
 
     const entry = await findEntryById(id);
 
-    if (!entry) return res.sendStatus(404);
-    if (entry.user_id !== req.user.user_id)
-      return res.status(403).json({ error: "Not allowed" });
+    if (!entry) {
+      return res.status(404).json({ error: "entry not found" });
+    }
+
+    if (entry.user_id !== req.user.user_id) {
+      return res.status(403).json({ error: "not allowed" });
+    }
 
     await deleteEntryById(id);
-    res.json({ message: "Entry deleted" });
+
+    return res.json({ message: "entry deleted" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("deleteEntry error:", err);
+    return res.status(500).json({ error: "server error" });
   }
 };
