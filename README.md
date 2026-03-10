@@ -14,6 +14,10 @@ Sovellus koostuu **Node.js + Express** ‑backendistä ja **HTML/CSS/JS** ‑fro
 Tietokantana toimii **MariaDB**.
 
 ---
+## Kuvat frontendistä
+
+![Health Diary application interface showing user dashboard with entry form fields for weight, sleep hours, mood selection, and notes section, displayed on a responsive layout with navigation menu and data table showing previous entries](polku/kuvaan.png)
+
 
 ##  Projektin tarkoitus
 
